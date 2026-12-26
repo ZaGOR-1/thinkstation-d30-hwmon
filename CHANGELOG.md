@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.5.1 — Reliability & Maintenance Update (unreleased)
+
+- Build and verify the running-kernel candidate before replacing a working
+  version. Verify the installed file, running module and mandatory hwmon
+  attributes before creating boot configuration. Report recovery separately.
+- Check prerequisites without APT. Protect source and boot files, serialize
+  lifecycle operations and preserve earlier DKMS builds and other kernels.
+- Scope uninstall to 1.5.1 across kernels and report incomplete removal.
+- Verify historical installs separately from inactive builds. Refuse
+  ambiguous source-only cleanup. Check per-kernel uninstall results before
+  replacement and handle partial registration and interrupted recovery.
+- Require DKMS 3.0.11 or newer in the 3.x series for mixed registrations.
+  Retain older builds while checking for a newer autoinstall candidate.
+- Reject unexpected Super-I/O families before logical-device selection.
+  Warn about unverified BIOS revisions. Preserve all sensor interfaces.
+- Drop the deprecated DKMS CLEAN directive for the DKMS 3 workflow.
+  Add isolated regression checks, generic Linux build CI and LF rules.
+  Remove the duplicate download file.
+- Physical validation remains pending. The documented production results
+  apply to v1.5.
+
 ## 1.5
 
 - Removed the experimental NCT6683-style monitor-source attributes: Lenovo's
