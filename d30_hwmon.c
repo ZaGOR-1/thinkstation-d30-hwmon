@@ -7,6 +7,7 @@
 #include <linux/hwmon-sysfs.h>
 #include <linux/mutex.h>
 #include <linux/dmi.h>
+#include <linux/string.h>
 
 #define DRVNAME "d30_hwmon"
 
@@ -84,6 +85,14 @@ static int d30_detect_nct6681(void)
 	device_id = (d30_superio_inb(D30_SIO_REG_DEVID) << 8) |
 		    d30_superio_inb(D30_SIO_REG_DEVID + 1);
 
+	if ((device_id >> 8) != D30_SIO_DEVID_HI) {
+		outb(0xaa, D30_SIO_INDEX);
+		release_region(D30_SIO_INDEX, 2);
+		pr_err(DRVNAME ": unexpected Super-I/O device ID 0x%04x\n",
+		       device_id);
+		return -ENODEV;
+	}
+
 	d30_superio_outb(D30_SIO_REG_LDSEL, D30_SIO_LDN_HWM);
 	enabled = d30_superio_inb(D30_SIO_REG_ENABLE);
 	hwm_base = (d30_superio_inb(D30_SIO_REG_ADDR) << 8) |
@@ -92,12 +101,6 @@ static int d30_detect_nct6681(void)
 	/* Leave extended-function mode. */
 	outb(0xaa, D30_SIO_INDEX);
 	release_region(D30_SIO_INDEX, 2);
-
-	if ((device_id >> 8) != D30_SIO_DEVID_HI) {
-		pr_err(DRVNAME ": unexpected Super-I/O device ID 0x%04x\n",
-		       device_id);
-		return -ENODEV;
-	}
 
 	if (!(enabled & BIT(0))) {
 		pr_err(DRVNAME ": NCT6681 hardware-monitor logical device is disabled\n");
@@ -246,8 +249,8 @@ static SENSOR_DEVICE_ATTR_RO(temp7_input, temp, 6);
 
 /*
  * Diagnostic attributes. Lenovo's BIOS displays only the high byte as
- * whole degrees Celsius. The adjacent low byte is exposed without applying
- * an unverified conversion so its behaviour can be studied safely.
+ * whole degrees Celsius. Expose the low byte unchanged for comparison with
+ * the half-degree conversion used by temp_show().
  */
 static SENSOR_DEVICE_ATTR_RO(temp1_raw_low, temp_raw_low, 0);
 static SENSOR_DEVICE_ATTR_RO(temp2_raw_low, temp_raw_low, 1);
@@ -530,6 +533,7 @@ static const struct attribute_group *d30_groups[] = {
 
 static int __init d30_init(void)
 {
+	const char *bios;
 	int err;
 
 	if (!dmi_check_system(d30_dmi_table)) {
@@ -538,6 +542,11 @@ static int __init d30_init(void)
 	}
 
 	pr_info(DRVNAME ": Lenovo ThinkStation D30 detected via DMI\n");
+
+	bios = dmi_get_system_info(DMI_BIOS_VERSION);
+	if (!bios || strcmp(bios, "A3KT70AUS"))
+		pr_warn(DRVNAME ": BIOS %s unverified (tested A3KT70AUS)\n",
+			bios && *bios ? bios : "unknown");
 
 	err = d30_detect_nct6681();
 	if (err)
@@ -589,4 +598,4 @@ module_exit(d30_exit);
 MODULE_LICENSE("GPL");
 MODULE_AUTHOR("ThinkStation D30 hwmon");
 MODULE_DESCRIPTION("Read-only Lenovo ThinkStation D30 NCT6681 hwmon driver using BIOS-verified registers");
-MODULE_VERSION("1.5");
+MODULE_VERSION("1.5.1");

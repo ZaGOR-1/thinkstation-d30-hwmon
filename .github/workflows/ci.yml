@@ -1,0 +1,39 @@
+name: Driver checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Provision required checks and generic kernel headers
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential linux-headers-generic python3 shellcheck
+      - name: Shell and isolated regressions
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -x install.sh
+          test -x uninstall.sh
+          for f in *.sh tests/*.sh dkms.conf; do bash -n "$f"; done
+          shellcheck -x -s bash -S warning install.sh uninstall.sh
+          # Shared declarations are consumed by the callers and DKMS.
+          shellcheck -s bash -S warning -e SC2034 lifecycle.sh tests/mock.sh
+          # DKMS injects kernelver and dkms_tree.
+          shellcheck -s bash -S warning -e SC2034,SC2154 dkms.conf
+          python3 tests/driver.py
+          python3 tests/lifecycle.py
+      - name: Build only against Ubuntu generic headers
+        shell: bash
+        run: |
+          set -euo pipefail
+          dependency=$(dpkg-query -W -f='${Depends}' linux-headers-generic)
+          [[ $dependency =~ (linux-headers-[0-9.]+-[0-9]+-generic) ]]
+          headers=/usr/src/${BASH_REMATCH[1]}
+          test -f "$headers/Makefile"
+          make -C "$headers" M="$PWD" W=1 modules
+          test -s d30_hwmon.ko
