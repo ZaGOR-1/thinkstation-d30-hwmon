@@ -1,7 +1,9 @@
 # Changelog
 
-## 1.5.1 — Reliability & Maintenance Update (unreleased)
+## 1.5.1 — Reliability & Maintenance Update (2026-12-26)
 
+- Document the repository license as [GPL-2.0-only](LICENSE) without changing
+  the validated DKMS source files.
 - Check the built module’s name, version and vermagic before unloading the
   working module. After activation, verify the installed and loaded versions
   and mandatory hwmon attributes before creating boot configuration.

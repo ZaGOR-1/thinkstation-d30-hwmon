@@ -1,6 +1,6 @@
 # Lenovo ThinkStation D30 hwmon driver
 
-**v1.5.1 Reliability & Maintenance Update · unreleased**
+**v1.5.1 Reliability & Maintenance Update · 2026-12-26**
 
 This read-only driver preserves the v1.5 sensor maps, labels and conversions.
 The maintenance update improves DKMS upgrades, recovery and removal. On
@@ -189,11 +189,22 @@ headers is `make -C "/lib/modules/$(uname -r)/build" M="$PWD" W=1 modules`.
 - [x] Real DKMS on three Debian kernels with a harmless synthetic module, including
       byte-identical rollback, kernel hooks and preservation of other installations.
 - [x] Exact PVE build, physical D30 upgrade, repeat install and reboot with all 18 channels.
-- [ ] Resolve licensing with the copyright holder.
-- [ ] Obtain separate approval for publication and tagging.
+- [x] Owner approved GPL-2.0-only licensing, tagging and publication.
 
 The [audit record](docs/audits/v1.5.1.md) documents the evidence and limits.
 Forced rollback on the D30, a future Proxmox kernel upgrade and extended
 reliability testing remain untested.
+
+## License
+
+The owner licenses project material within their authority under the
+[GNU General Public License version 2 only](LICENSE) (`GPL-2.0-only`).
+Applicable third-party notices and terms remain in effect.
+
+Licensing is recorded at repository level. The v1.5.1 installer and
+uninstaller compare managed DKMS sources byte for byte. Adding SPDX headers
+to `d30_hwmon.c`, `Makefile` or `dkms.conf` would cause a mismatch with
+existing v1.5.1 installations. Header changes are deferred to preserve
+compatibility with the validated deployment.
 
 See [Українська інструкція](QUICKSTART_UA.md) and [change history](CHANGELOG.md).
