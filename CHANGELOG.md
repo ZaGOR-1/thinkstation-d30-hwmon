@@ -2,24 +2,25 @@
 
 ## 1.5.1 — Reliability & Maintenance Update (unreleased)
 
-- Build and verify the running-kernel candidate before replacing a working
-  version. Verify the installed file, running module and mandatory hwmon
-  attributes before creating boot configuration. Report recovery separately.
-- Check prerequisites without APT. Protect source and boot files, serialize
-  lifecycle operations and preserve earlier DKMS builds and other kernels.
-- Scope uninstall to 1.5.1 across kernels and report incomplete removal.
-- Verify historical installs separately from inactive builds. Refuse
-  ambiguous source-only cleanup. Check per-kernel uninstall results before
-  replacement and handle partial registration and interrupted recovery.
-- Require DKMS 3.0.11 or newer in the 3.x series for mixed registrations.
-  Retain older builds while checking for a newer autoinstall candidate.
-- Reject unexpected Super-I/O families before logical-device selection.
-  Warn about unverified BIOS revisions. Preserve all sensor interfaces.
-- Drop the deprecated DKMS CLEAN directive for the DKMS 3 workflow.
-  Add isolated regression checks, generic Linux build CI and LF rules.
-  Remove the duplicate download file.
-- Physical validation remains pending. The documented production results
-  apply to v1.5.
+- Check the built module’s name, version and vermagic before unloading the
+  working module. After activation, verify the installed and loaded versions
+  and mandatory hwmon attributes before creating boot configuration.
+  A healthy repeat install is a no-op.
+- Retain earlier builds for verified recovery on the running kernel. Check
+  other kernels’ installed versions, paths and hashes before and after switching.
+- Protect source and boot files, serialize operations and check prerequisites
+  without APT. Remove only 1.5.1 across kernels and report partial failures.
+- Require DKMS 3.0.11 or later in the 3.x series for mixed registrations.
+  Drop deprecated CLEAN and check for newer autoinstall candidates. Removing
+  1.5.1 can make a retained 1.5 eligible for autoinstall again.
+- Reject unexpected Super-I/O families earlier and warn on unknown BIOS
+  revisions. Preserve all 42 read-only attributes, labels, maps and conversions.
+- Add 80 lifecycle cases, driver regression checks, ShellCheck and Linux build
+  CI. Enforce LF for build inputs and remove the duplicate download file.
+- [Validated on 2026-12-26](docs/audits/v1.5.1.md) with a harmless test module
+  for native DKMS rollback and three-kernel testing. The physical D30 passed
+  upgrade, repeat installation and reboot on Proxmox `7.0.14-35-pve` with
+  all 18 channels. Signature trust remains unverified.
 
 ## 1.5
 

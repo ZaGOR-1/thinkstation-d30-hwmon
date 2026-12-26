@@ -2,16 +2,24 @@
 
 **v1.5.1 Reliability & Maintenance Update · unreleased**
 
-Production validation is pending. The owner verified **v1.5** on the following system.
+This read-only driver preserves the v1.5 sensor maps, labels and conversions.
+The maintenance update improves DKMS upgrades, recovery and removal. On
+2026-12-26 the owner upgraded the following system from v1.5, repeated the
+installation without rebuilding or reloading, and verified automatic loading
+after reboot.
 
-| Item | Verified v1.5 configuration |
+| Item | Verified v1.5.1 configuration |
 |---|---|
 | Host | pve-d30, Proxmox VE, Linux 7.0.14-35-pve, x86_64 |
 | DMI | LENOVO / 4353 / ThinkStation D30 |
 | BIOS | A3KT70AUS |
 | Controller | Nuvoton NCT6681, ID 0xB271, EC base 0x0A00 |
-| Driver | d30-hwmon 1.5 installed through DKMS, d30_hwmon loaded |
-| Readings | 7 temperatures with observed 0.5°C steps, 3 fans, 7 voltages and intrusion alarm |
+| Driver | DKMS 3.2.2-1~deb13u1, 1.5.1 installed and loaded, 1.5 build retained |
+| Readings | 7 temperatures, 3 fan speeds, 7 voltages and intrusion alarm |
+
+The owner observed 0.5°C steps on v1.5. DKMS signed v1.5.1 with SHA-512.
+As with v1.5, the host logged a signature verification warning and allowed
+loading. Signature trust and enforced Secure Boot compatibility remain unverified.
 
 ## Hardware and userspace contract
 
@@ -24,8 +32,9 @@ produces a warning. Compatibility with other firmware has not been established.
 
 The driver reserves 0xA00–0xA02. It writes only the required configuration-mode
 commands and selectors, serializes page/index access and restores the page.
-It never writes EC DATA or intrusion state and provides no PWM, fan control
-or temperature-limit controls. The existing read-only interfaces comprise
+The driver never writes to EC DATA or the intrusion port. It leaves firmware
+settings, fan speeds, PWM and temperature limits untouched. Its read-only
+interfaces comprise
 
 - Seven `tempN_input` values in millidegrees Celsius with labels and diagnostic
   `tempN_raw_low` bytes. The signed word conversion is `(raw / 128) * 500`.
@@ -149,9 +158,10 @@ sensors d30_hwmon-virtual-0           # optional
 Run `./uninstall.sh` as root from the same trusted release. This deliberately
 removes **1.5.1 for all kernels**. It unloads only an active 1.5.1. It leaves
 other versions and their sources intact. Custom boot content is preserved.
-Another installed version retains the shared boot file. An old added or built
-registration alone does not require that file, but can still be selected on a
-future kernel. Removing 1.5.1 does not reinstall 1.5. A repeated removal with
+Another installed version retains the shared boot file. An added or built
+registration alone does not require that file. Removal does not reinstall
+1.5. If 1.5 remains registered, a later DKMS autoinstall can select it again.
+A repeated removal with
 no registration or source leaves boot files alone. Unregistered residual
 source requires inspection and manual cleanup. On failure check every affected kernel.
 A partial removal can leave the module unloaded. Source is retained on DKMS
@@ -174,13 +184,16 @@ The tests check source contracts and synthetic values and run rewritten
 temporary script copies with mock system commands. CI requires ShellCheck and builds against
 Ubuntu generic headers with W=1. A local compile-only check on prepared Linux
 headers is `make -C "/lib/modules/$(uname -r)/build" M="$PWD" W=1 modules`.
-Neither the generic build nor the simulations validate the production kernel.
 
-- [ ] Review the [audit record](docs/audits/v1.5.1.md), green CI and licensing decision.
-- [ ] Compile with the exact PVE headers and verify DKMS signing and metadata.
-- [ ] Exercise real DKMS upgrade, recovery, repeat installation and removal on a disposable system.
-- [ ] In an approved maintenance window verify the D30 readings, labels, optional alarm,
-      half-degree steps, logs, reboot and next-kernel behavior.
+- [x] Independent review, ShellCheck, 80 lifecycle cases, driver checks and generic build.
+- [x] Real DKMS on three Debian kernels with a harmless synthetic module, including
+      byte-identical rollback, kernel hooks and preservation of other installations.
+- [x] Exact PVE build, physical D30 upgrade, repeat install and reboot with all 18 channels.
+- [ ] Resolve licensing with the copyright holder.
 - [ ] Obtain separate approval for publication and tagging.
+
+The [audit record](docs/audits/v1.5.1.md) documents the evidence and limits.
+Forced rollback on the D30, a future Proxmox kernel upgrade and extended
+reliability testing remain untested.
 
 See [Українська інструкція](QUICKSTART_UA.md) and [change history](CHANGELOG.md).
